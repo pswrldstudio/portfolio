@@ -18,7 +18,7 @@ window.PSWRLD_TEXT = {
  "disciplines": "Directing, Production, Commercials, Runway, Editorials, Film Photography",
  "email": "PSWRLD.PNG@GMAIL.COM",
  "location": "pARIS/DUBLIN",
- "about_lead": "My name is Petter Maciala, a director and photographer based in Paris whose dream is to create.",
+ "about_lead": "My name is Petter Maciala, a director and photographer based in Paris who lives to create.",
  "about_body": "Available worldwide for photography, directing and production!",
  "album_back": "← All albums",
  "album_hint": "Drag, flick or swipe through the pages",
