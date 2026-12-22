@@ -973,7 +973,7 @@
       showTime();
     };
     vid.onclick = toggle;
-    function close() { vid.pause(); box.remove(); document.body.classList.remove("vhs-open"); cam.classList.remove("open"); document.removeEventListener("keydown", esc2); }
+    function close() { vid.pause(); box.remove(); document.body.classList.remove("vhs-open"); cam.classList.remove("open"); document.removeEventListener("keydown", esc2); document.dispatchEvent(new Event("pswrld-film-closed")); }
     function esc2(e) {
       if (e.target.closest && e.target.closest("[contenteditable], input[type=text], textarea")) return;
       if (e.key === "Escape") close();

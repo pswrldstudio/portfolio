@@ -1,6 +1,6 @@
 // Background music on loop: your own mp3 (audio/music.mp3), or a YouTube track if no mp3 is set.
-// One track loops the whole visit. Opening a book, swiping to the next one, zooming or playing a film
-// never stops or restarts it. If a page does load fresh (e.g. album.html opened from a link) it picks
+// One track loops the whole visit. Opening a book, swiping to the next one or zooming
+// never stops or restarts it. Playing a film pauses it; closing the film player picks it up where it was. If a page does load fresh (e.g. album.html opened from a link) it picks
 // up where it was. Browsers only allow sound after a visitor clicks, so the very first start waits
 // for a click. The little sound button turns it on/off. Change the track in the editor ("Background music").
 (function () {
@@ -70,6 +70,7 @@
       a.volume = vol || 0.7;
       on = true; btn.classList.add("on"); sessionStorage.setItem("pswrld-music", "on");
       a.play().catch(function () {                   // the browser wants a click first: try again on it
+        if (film) return;                            // a film cut in before the track got going
         on = false; btn.classList.remove("on");
         waitForClick();
       });
@@ -89,7 +90,22 @@
     on = false; btn.classList.remove("on"); sessionStorage.setItem("pswrld-music", "off");
     savePlace();
   }
-  btn.addEventListener("click", function (e) { e.stopPropagation(); userStarted = true; on ? stop() : start(); });
+  btn.addEventListener("click", function (e) { e.stopPropagation(); userStarted = true; resumeAfterFilm = false; on ? stop() : start(); });
+  // a film playing pauses the music; closing the film player brings it back, only if it was on before
+  var film = false, resumeAfterFilm = false;
+  document.addEventListener("play", function (e) {   // media events don't bubble, so listen on the way down
+    if (!e.target || e.target.tagName !== "VIDEO") return;
+    film = true;
+    if (!on) return;
+    stop();
+    resumeAfterFilm = true;
+    sessionStorage.setItem("pswrld-music", "on");    // the visitor didn't turn it off, the film did
+  }, true);
+  document.addEventListener("pswrld-film-closed", function () {
+    var again = resumeAfterFilm;
+    film = resumeAfterFilm = false;
+    if (again && vol > 0) start();
+  });
   var waiting = false;
   function waitForClick() {
     if (waiting) return;
@@ -103,7 +119,7 @@
     document.removeEventListener("keydown", first, true);
     waiting = false;
     userStarted = true;
-    if (!wantOff && vol > 0) start();
+    if (!wantOff && vol > 0) { if (film) resumeAfterFilm = true; else start(); }
   }
   // leaving the page (another app, another tab, phone locked) pauses the music; coming back picks it up where it was
   var pausedByLeaving = false;
